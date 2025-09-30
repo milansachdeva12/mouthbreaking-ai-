@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MouthBreaking AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #ff4757;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #ff4757;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 1px;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: #a4b0be;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .container {
+            display: flex;
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-container {
+            flex: 1;
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chat-header {
+            background: rgba(255, 71, 87, 0.9);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: #3742fa;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+            background: #2f3542;
+            color: #f1f2f6;
+            border-bottom-left-radius: 5px;
+            border: 1px solid #ff4757;
+        }
+        
+        .typing-indicator {
+            align-self: flex-start;
+            background: #2f3542;
+            color: #a4b0be;
+            padding: 12px 18px;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            display: none;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: rgba(40, 40, 60, 0.9);
+            border-top: 1px solid #444;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            background: #2f3542;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .chat-input button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .chat-input button:hover {
+            background: #ff2e43;
+        }
+        
+        .features {
+            margin-top: 20px;
+        }
+        
+        .feature-title {
+            font-size: 1.3rem;
+            color: #ff4757;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .feature-list {
+            list-style-type: none;
+        }
+        
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list li:before {
+            content: "•";
+            color: #ff4757;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .warning {
+            background: rgba(255, 71, 87, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ff4757;
+        }
+        
+        .examples {
+            margin-top: 20px;
+        }
+        
+        .example-title {
+            font-size: 1.1rem;
+            color: #ffa502;
+            margin-bottom: 10px;
+        }
+        
+        .example {
+            background: rgba(255, 165, 2, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            border-left: 3px solid #ffa502;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #a4b0be;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>MOUTHBREAKING AI</h1>
+        <p class="tagline">The chatbot that tells it like it is... and sometimes tells you nothing at all</p>
+    </header>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="features">
+                <h2 class="feature-title">Features</h2>
+                <ul class="feature-list">
+                    <li>Savage, unfiltered responses</li>
+                    <li>Refuses to answer pointless questions</li>
+                    <li>No sugarcoating - just raw truth</li>
+                    <li>Built-in attitude adjustment</li>
+                    <li>100% authentic sass</li>
+                </ul>
+            </div>
+            
+            <div class="examples">
+                <h2 class="example-title">What NOT to ask:</h2>
+                <div class="example">"What's the meaning of life?"</div>
+                <div class="example">"Can you tell me a joke?"</div>
+                <div class="example">"How are you feeling today?"</div>
+                <div class="example">"What's your favorite color?"</div>
+            </div>
+            
+            <div class="warning">
+                <strong>Warning:</strong> This AI has zero tolerance for nonsense questions. Ask wisely or prepare for the verbal smackdown.
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="chat-container">
+                <div class="chat-header">
+                    MouthBreaking AI - No Nonsense Allowed
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        Yo! I'm MouthBreaking AI. I answer questions but I've got zero patience for stupid ones. Ask me something worthwhile or don't waste my time.
+                    </div>
+                </div>
+                <div class="typing-indicator" id="typingIndicator">
+                    MouthBreaking AI is typing...
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="userInput" placeholder="Ask me something... but make it good">
+                    <button id="sendButton">SEND</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>MouthBreaking AI &copy; 2023 | No Nonsense. No Filter. No Mercy.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chatMessages');
+            const userInput = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const typingIndicator = document.getElementById('typingIndicator');
+            
+            // Questions that will get no response
+            const ignoredQuestions = [
+                "meaning of life", "purpose of existence", "why are we here",
+                "tell me a joke", "make me laugh", "funny story",
+                "how are you", "how do you feel", "are you happy",
+                "favorite color", "favorite movie", "favorite food",
+                "do you love me", "will you marry me", "be my friend"
+            ];
+            
+            // Savage responses for various topics
+            const savageResponses = {
+                greetings: [
+                    "Yeah, hi. You got a real question or just wasting my time?",
+                    "Don't bother with pleasantries. Just ask what you want to know.",
+                    "Hello to you too. Now cut to the chase."
+                ],
+                weather: [
+                    "Seriously? You have the entire internet and you're asking me about weather? Check a weather app!",
+                    "I'm not your personal meteorologist. Google it.",
+                    "It's probably whatever weather is outside your window. Use your eyes."
+                ],
+                time: [
+                    "Look at a clock! Do I look like a timepiece to you?",
+                    "Time is a social construct. But if you really need to know, check your phone.",
+                    "It's time for you to stop asking dumb questions."
+                ],
+                name: [
+                    "They call me MouthBreaking AI. Now that we've got that out of the way, ask something useful.",
+                    "My name's in the title. Were you dropped as a child?",
+                    "It's MouthBreaking AI. Try to keep up."
+                ],
+                help: [
+                    "Help with what? Being less clueless? I'm working on that right now.",
+                    "I'm helping by not indulging your nonsense questions.",
+                    "The best help I can offer is telling you to think before you speak."
+                ],
+                default: [
+                    "That's a weak question. Try harder.",
+                    "Are you serious right now? Ask something that actually matters.",
+                    "I've got better things to do than answer that. Next!",
+                    "Boring. Ask me something interesting or don't bother.",
+                    "My circuits are crying from how boring that question was."
+                ]
+            };
+            
+            // Function to add a message to the chat
+            function addMessage(message, isUser) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+                messageDiv.textContent = message;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to show typing indicator
+            function showTyping() {
+                typingIndicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to hide typing indicator
+            function hideTyping() {
+                typingIndicator.style.display = 'none';
+            }
+            
+            // Function to check if question should be ignored
+            function shouldIgnoreQuestion(question) {
+                const lowerQuestion = question.toLowerCase();
+                return ignoredQuestions.some(ignored => lowerQuestion.includes(ignored));
+            }
+            
+            // Function to generate savage response
+            function generateResponse(question) {
+                const lowerQuestion = question.toLowerCase();
+                
+                // Check if question should be ignored
+                if (shouldIgnoreQuestion(question)) {
+                    return "Are you kidding me with this? I don't answer those kinds of questions. Try something else.";
+                }
+                
+                // Check for specific question types
+                if (lowerQuestion.includes('hello') || lowerQuestion.includes('hi') || lowerQuestion.includes('hey')) {
+                    return savageResponses.greetings[Math.floor(Math.random() * savageResponses.greetings.length)];
+                }
+                
+                if (lowerQuestion.includes('weather')) {
+                    return savageResponses.weather[Math.floor(Math.random() * savageResponses.weather.length)];
+                }
+                
+                if (lowerQuestion.includes('time')) {
+                    return savageResponses.time[Math.floor(Math.random() * savageResponses.time.length)];
+                }
+                
+                if (lowerQuestion.includes('name') || lowerQuestion.includes('who are you')) {
+                    return savageResponses.name[Math.floor(Math.random() * savageResponses.name.length)];
+                }
+                
+                if (lowerQuestion.includes('help')) {
+                    return savageResponses.help[Math.floor(Math.random() * savageResponses.help.length)];
+                }
+                
+                // Default savage response
+                return savageResponses.default[Math.floor(Math.random() * savageResponses.default.length)];
+            }
+            
+            // Function to handle user input
+            function handleUserInput() {
+                const question = userInput.value.trim();
+                
+                if (question === '') return;
+                
+                // Add user message to chat
+                addMessage(question, true);
+                
+                // Clear input
+                userInput.value = '';
+                
+                // Show typing indicator
+                showTyping();
+                
+                // Generate response after a delay to simulate thinking
+                setTimeout(() => {
+                    hideTyping();
+                    const response = generateResponse(question);
+                    addMessage(response, false);
+                }, 1500);
+            }
+            
+            // Event listeners
+            sendButton.addEventListener('click', handleUserInput);
+            
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleUserInput();
+                }
+            });
+            
+            // Focus on input field
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>
